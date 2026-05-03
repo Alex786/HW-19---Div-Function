@@ -1,0 +1,84 @@
+-------------------------------------------------------------------------------
+      Object
+Addr  code   Symbol   Mnemon  Operand     Comment
+-------------------------------------------------------------------------------
+             ; Alexander
+0000  120038          BR      main        
+0003  0000   dividend:.BLOCK  2           ; global / #2d - number to be divided
+0005  0000   divisor: .BLOCK  2           ; global / #2d - number to divide by
+
+             ; =============================================
+             ; int divide(int x, int y)
+             ; Parameters:
+             ;   x - dividend
+             ;   y - divisor
+             ; Local variables:
+             ;   quotient - count of subtractions
+             ; Return value:
+             ;   quotient
+
+             quotient:.EQUATE 0           ; local variable #2d
+             y:       .EQUATE 4           ; parameter #2d (divisor)
+             x:       .EQUATE 6           ; parameter #2d (dividend)
+             retVal:  .EQUATE 8           ; return value #2d
+
+0007  580002 divide:  SUBSP   2,i         ; allocate local #quotient
+
+000A  C00000          LDWA    0,i         ; quotient = 0
+000D  E30000          STWA    quotient,s  
+
+0010  C30006 divLoop: LDWA    x,s         ; while (x > y)
+0013  A30004          CPWA    y,s         
+0016  16002E          BRLT    divDone     
+
+0019  C30006          LDWA    x,s         ; x = x - y
+001C  730004          SUBA    y,s         
+001F  E30006          STWA    x,s         
+
+0022  C30000          LDWA    quotient,s  ; quotient++
+0025  600001          ADDA    1,i         
+0028  E30000          STWA    quotient,s  
+
+002B  120010          BR      divLoop     
+
+002E  C30000 divDone: LDWA    quotient,s  ; return quotient
+0031  E30008          STWA    retVal,s    
+
+0034  500002          ADDSP   2,i         ; deallocate local #quotient
+0037  01              RET                 
+
+0038  310003 main:    DECI    dividend,d  ; read dividend
+003B  310005          DECI    divisor,d   ; read divisor
+
+003E  580002          SUBSP   2,i         ; allocate space for return value #retVal
+
+0041  580002          SUBSP   2,i         ; push dividend parameter #x
+0044  C10003          LDWA    dividend,d  
+0047  E30000          STWA    0,s         
+
+004A  580002          SUBSP   2,i         ; push divisor parameter #y
+004D  C10005          LDWA    divisor,d   
+0050  E30000          STWA    0,s         
+
+0053  240007          CALL    divide      ; call the function
+
+0056  500004          ADDSP   4,i         ; pop parameters #y and #x
+
+0059  3B0000          DECO    0,s         ; print the return value
+005C  500002          ADDSP   2,i         ; pop return value #retVal
+
+005F  00              STOP                
+0060                  .END                  
+-------------------------------------------------------------------------------
+
+
+Symbol table
+--------------------------------------
+Symbol    Value        Symbol    Value
+--------------------------------------
+divDone   002E         divLoop   0010         
+divide    0007         dividend  0003         
+divisor   0005         main      0038         
+quotient  0000         retVal    0008         
+x         0006         y         0004         
+--------------------------------------
